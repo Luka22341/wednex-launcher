@@ -1,0 +1,21 @@
+name: Add checksum to release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  checksum:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate and upload SHA-256 for the installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          mkdir dl && cd dl
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Wednex-Launcher-Setup*.exe'
+          f=$(ls Wednex-Launcher-Setup*.exe | head -n1)
+          sha256sum "$f" | awk '{print $1"  Wednex-Launcher-Setup.exe"}' > Wednex-Launcher-Setup.exe.sha256
+          gh release upload "$TAG" Wednex-Launcher-Setup.exe.sha256 --repo "$GITHUB_REPOSITORY" --clobber
