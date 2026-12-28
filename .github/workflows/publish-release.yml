@@ -1,0 +1,20 @@
+name: Publish release from branch
+on:
+  push:
+    branches: [publish]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release with installer and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(tr -d '[:space:]' < release/VERSION)
+          cd release
+          sha256sum Wednex-Launcher-Setup.exe | awk '{print $1"  Wednex-Launcher-Setup.exe"}' > Wednex-Launcher-Setup.exe.sha256
+          gh release create "v$VERSION" Wednex-Launcher-Setup.exe Wednex-Launcher-Setup.exe.sha256 --repo "$GITHUB_REPOSITORY" --target main --title "$VERSION" --notes-file NOTES.md
